@@ -34,7 +34,6 @@ describe('BrowseComponent', () => {
     await harness.navigateByUrl('/tags/proof', BrowseComponent);
     await settle(harness);
     expect(titles(harness)).toEqual(['Pythagorean Theorem']);
-    expect(text(harness, '.tag-cloud .tag-active')).toEqual(['proof']);
   });
 
   it('shows the empty state for an unknown category', async () => {
@@ -66,14 +65,14 @@ describe('BrowseComponent', () => {
     expect(titles(harness)[0]).toBe('The Fundamental Theorem of Calculus');
   });
 
-  it('filters through the sidebar and clears filters', async () => {
+  it('filters through the sidebar and resets to all documents', async () => {
     const harness = await createAppHarness();
     await harness.navigateByUrl('/browse', BrowseComponent);
     await settle(harness);
     buttonByText(harness, '▧Geometry').click();
     await settle(harness);
     expect(titles(harness)).toEqual(['Pythagorean Theorem']);
-    buttonByText(harness, 'Clear all filters').click();
+    buttonByText(harness, '▦ All documents').click();
     await settle(harness);
     expect(titles(harness)).toHaveLength(6);
   });

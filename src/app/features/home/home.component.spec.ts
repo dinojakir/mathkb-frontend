@@ -2,7 +2,7 @@ import { buttonByText, createAppHarness, currentUrl, el, settle, text, typeInto 
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
-  it('renders statistics, topics, latest documents and popular tags from the data layer', async () => {
+  it('renders statistics, topics and latest documents from the data layer', async () => {
     const harness = await createAppHarness();
     await harness.navigateByUrl('/', HomeComponent);
     await settle(harness);
@@ -15,9 +15,7 @@ describe('HomeComponent', () => {
     expect(text(harness, '.latest-card h3')).toEqual(['The Fundamental Theorem of Calculus', 'The Limit of a Sequence', 'Pythagorean Theorem']);
     expect(text(harness, '.latest-card .category-pill')[0]).toBe('Analysis');
     expect(text(harness, '.latest-meta span:nth-child(2)')[0]).toBe('Nov 29, 2025');
-    const hints = Array.from(el(harness, '.hero-hints').querySelectorAll('a'));
-    expect(hints).toHaveLength(4);
-    expect(hints.every(a => a.getAttribute('href')?.startsWith('/tags/'))).toBe(true);
+    expect(harness.fixture.nativeElement.querySelector('.hero-hints')).toBeNull();
   });
 
   it('searches through the router', async () => {

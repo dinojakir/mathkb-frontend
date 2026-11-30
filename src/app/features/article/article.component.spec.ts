@@ -17,6 +17,17 @@ describe('ArticleComponent', () => {
     expect(body.querySelector('.katex')).not.toBeNull();
   });
 
+  it('lists concepts in the sidebar linking to tag pages', async () => {
+    const harness = await createAppHarness();
+    await harness.navigateByUrl('/article/pythagorean-theorem', ArticleComponent);
+    await settle(harness);
+    const links = Array.from(el(harness, '.article-aside .tag-cloud').querySelectorAll('a'));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.length).toBeLessThanOrEqual(8);
+    expect(links.every(a => a.getAttribute('href')?.startsWith('/tags/'))).toBe(true);
+    expect(text(harness, '.aside-heading')).toContain('CONCEPTS');
+  });
+
   it('suggests related articles, excluding the current one', async () => {
     const harness = await createAppHarness();
     await harness.navigateByUrl('/article/fundamental-theorem-calculus', ArticleComponent);

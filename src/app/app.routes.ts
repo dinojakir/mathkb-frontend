@@ -6,8 +6,8 @@ import { AdminLoginComponent } from './features/admin/admin-login.component';
 import { AdminEditorComponent } from './features/admin/admin-editor.component';
 import { adminGuard } from './core/auth';
 export const routes: Routes = [
- {path:'',component:HomeComponent,title:'MathKB — Mathematics, clearly explained'},
- {path:'browse',component:BrowseComponent,title:'Browse documents · MathKB'},
+ {path:'',component:HomeComponent,title:'MathKB — Mathematics explained'},
+ {path:'browse',component:BrowseComponent,title:'Documents · MathKB'},
  {path:'categories/:slug',component:BrowseComponent,title:'Category · MathKB'},
  {path:'tags/:slug',component:BrowseComponent,title:'Tag · MathKB'},
  {path:'article/:slug',component:ArticleComponent,title:'Article · MathKB'},
