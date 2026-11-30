@@ -1,0 +1,23 @@
+services:
+  frontend:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      - api
+    networks:
+      - mathkb
+
+  # The existing .NET API service should join this network and be named `api`.
+  # api:
+  #   image: your-registry/mathkb-api:latest
+  #   expose:
+  #     - "8080"
+  #   networks:
+  #     - mathkb
+
+networks:
+  mathkb:
+    external: true
+    name: mathkb
