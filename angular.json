@@ -69,8 +69,19 @@
             "buildTarget": "mathkb:build"
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "tsconfig.spec.json",
+            "buildTarget": "mathkb:build:development"
+          }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "bd7e60c7-37bf-47f8-8cbb-dc48453716c6"
   }
 }

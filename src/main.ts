@@ -1,10 +1,14 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-import { authInterceptor } from './app/core/auth.interceptor';
+import { provideMockAuth } from './app/core/auth/dev/provide-mock-auth';
+import { provideLocalDataAccess } from './app/core/data-access/local';
 
 bootstrapApplication(AppComponent, {
-  providers: [provideRouter(routes, withInMemoryScrolling({scrollPositionRestoration: 'top'})), provideHttpClient(withInterceptors([authInterceptor]))]
+  providers: [
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
+    provideLocalDataAccess(),
+    provideMockAuth()
+  ]
 }).catch(err => console.error(err));

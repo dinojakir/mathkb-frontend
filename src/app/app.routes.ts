@@ -4,7 +4,7 @@ import { BrowseComponent } from './features/browse/browse.component';
 import { ArticleComponent } from './features/article/article.component';
 import { AdminLoginComponent } from './features/admin/admin-login.component';
 import { AdminEditorComponent } from './features/admin/admin-editor.component';
-import { adminGuard } from './core/auth.guard';
+import { adminGuard } from './core/auth';
 export const routes: Routes = [
  {path:'',component:HomeComponent,title:'MathKB — Mathematics, clearly explained'},
  {path:'browse',component:BrowseComponent,title:'Browse documents · MathKB'},

@@ -9,7 +9,7 @@ A responsive Angular single-page application for the MathKB mathematics knowledg
 - KaTeX for display and inline mathematics
 - Marked + DOMPurify for Markdown parsing and HTML sanitization
 - Roboto typography and a tokenized charcoal/navy + electric-blue visual system
-- `HttpClient` service layer prepared for the ASP.NET Core .NET 10 API
+- Repository-based data-access layer with a browser-local implementation (no backend yet)
 
 ## Run locally
 
@@ -22,35 +22,60 @@ npm start
 
 Open <http://localhost:4200>.
 
+Unit tests (Vitest via the Angular CLI):
+
+```bash
+npm test
+```
+
 Production build:
 
 ```bash
 npm run build:production
 ```
 
-## Demo data and API integration
+## Architecture
 
-The app currently starts in **demo mode** so the UI can be explored before the API is deployed. Demo content is in `src/app/core/demo-data.ts`; `DocumentService` returns this local sample data when `demo` is `true`.
+MathKB is currently frontend-only. Data lives in the browser; a backend will be introduced in a future phase.
 
-When the .NET API is ready, change `private readonly demo = true` to `false` in `src/app/core/document.service.ts`. The service then calls the same-origin endpoints below. The Nginx configuration proxies `/api/` to the `api` service on port `8080` (adjust this upstream to match the backend container).
+```
+src/app/core/
+  models/        Domain types (MathDocument, Category, Tag, queries). No Angular imports.
+  domain/        Pure business rules: slugs, reading time, search/filter/sort/pagination.
+  data-access/   Abstract repository contracts (DocumentRepository, CategoryRepository, TagRepository).
+    local/       The current implementation, backed by localStorage, plus seed data and migrations.
+  services/      Application services used by components (KnowledgeBaseService, DocumentAuthoringService).
+  auth/          AuthService, AuthGateway contract and admin route guard.
+    dev/         Development-only mock authentication.
+  storage/       Safe key/value storage adapters (localStorage with in-memory fallback).
+src/app/features/  Pages. They depend only on application services and models.
+```
 
-### Expected API contract
+`provideLocalDataAccess()` in `src/main.ts` is the only place that decides where data lives. Components never touch storage or repositories directly.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `POST` | `/api/auth/login` | Accept `{ email, password }`, return `{ accessToken, expiresAt? }` |
-| `GET` | `/api/categories` | List categories |
-| `GET` | `/api/documents?search=&category=&tag=&page=&pageSize=` | Search published documents; return `{ items, total, page, pageSize }` |
-| `GET` | `/api/documents/{slug}` | Read a published document |
-| `GET` | `/api/admin/documents/{id}` | Load a document for administrator editing |
-| `POST` | `/api/admin/documents` | Create a draft or published document |
-| `PUT` | `/api/admin/documents/{id}` | Update a document |
-| `POST` | `/api/admin/documents/{id}/publish` | Publish a document |
-| `DELETE` | `/api/admin/documents/{id}` | Delete a document |
+### Backend integration
 
-Document fields used by the UI: `id`, `slug`, `title`, `excerpt`, `category`, `tags`, `updatedAt`, `readingMinutes`, `symbol`, `content`, and `status` (`draft` or `published`). Dates should be serialized as display-ready strings or adapted in the API layer.
+Backend integration is planned for a future phase. **API contracts have not yet been defined**, and this frontend makes no HTTP requests. When a backend exists, new implementations of the repository and `AuthGateway` contracts will be provided in `main.ts` in place of the local and mock ones; the UI components are not expected to change.
 
-**Security note:** the sample auth service stores a bearer token in `localStorage` for straightforward API wiring. For production, prefer a secure, HttpOnly, SameSite cookie (or another threat-modelled token strategy), implement CSRF protection as applicable, enforce administrator authorization on every `/api/admin/*` endpoint, and add refresh/revocation handling. Client-side route guards are only a UX feature; they are not authorization.
+### Local storage
+
+- All data is stored as one JSON envelope under the versioned key `mathkb:data:v1`.
+- Seed data (`core/data-access/local/seed-data.ts`) is written **only when nothing is stored**. Existing data is never overwritten by seed data.
+- Unreadable or invalid stored data is copied to `mathkb:data:v1:corrupt:<timestamp>` before the library is re-seeded.
+- If localStorage is unavailable (private mode, blocked site data, quota), the app runs on in-memory data and changes last until reload.
+- Schema changes: bump `CURRENT_SCHEMA_VERSION`, add a step in `core/data-access/local/migrations.ts`. Older keys are upgraded on load and left in place as a backup.
+- To reset local data during development, remove the `mathkb:data:v1` key in the browser's developer tools.
+
+### Development-only authentication
+
+> **Warning: this provides no real security.** The credentials are compiled into the JavaScript bundle and checked in the browser.
+
+Until backend authentication exists, the administrator area uses a mock sign-in (`core/auth/dev/`):
+
+- Email: `admin@mathkb.local`
+- Password: `MathKB-Dev-Only`
+
+Frontend route guards are navigation conveniences, **not security boundaries**: anything in the browser can be bypassed. Authorization must be enforced by the backend. The mock is registered with `provideMockAuth()` in `main.ts` and must be replaced by a real `AuthGateway` implementation before any production use.
 
 ## Routes
 
@@ -75,9 +100,9 @@ The existing project deployment plan (Hetzner VPS, Docker Compose, Nginx/TLS, Gi
 
 ## Before production
 
-- Connect the real API and replace the demo data toggle.
+- Define the backend API and provide HTTP implementations of the repository and `AuthGateway` contracts.
+- Replace the development-only mock authentication.
 - Implement the backend's authorization, validation, publication workflow, and audit logging.
-- Replace demo statistics with API-backed values.
-- Add unit/e2e tests and CI checks; verify keyboard navigation and screen-reader labels.
+- Add e2e tests and CI checks; verify keyboard navigation and screen-reader labels.
 - Configure a restrictive Content Security Policy and production security headers at the edge proxy.
 - Review token storage strategy as described above.
