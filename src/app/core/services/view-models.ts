@@ -14,10 +14,10 @@ export interface TagWithCount extends Tag {
 }
 
 export interface LibraryStats {
-  articles: number;
-  categories: number;
-  tags: number;
-  proofsAndTheorems: number;
+  branches: number;
+  documents: number;
+  definitions: number;
+  theorems: number;
 }
 
 export interface ArticleView {

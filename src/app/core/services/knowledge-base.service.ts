@@ -7,7 +7,8 @@ import {
   ArticleView, BrowseCriteria, BrowseResult, CategoryWithCount, DocumentListItem, LibraryStats, TagWithCount
 } from './view-models';
 
-export const PROOF_TAG_SLUGS: readonly string[] = ['theorem', 'proof'];
+export const DEFINITION_TAG_SLUGS: readonly string[] = ['definition'];
+export const THEOREM_TAG_SLUGS: readonly string[] = ['theorem'];
 
 @Injectable({ providedIn: 'root' })
 export class KnowledgeBaseService {
@@ -98,27 +99,31 @@ export class KnowledgeBaseService {
 
   stats(): Observable<LibraryStats> {
     return combineLatest([
-      this.documents.search({ status: 'published', pageSize: 1 }),
       this.categories.list(),
-      this.tags.list(),
-      this.documents.countByTag('published')
+      this.documents.search({ status: 'published', pageSize: 1 }),
+      this.tags.list()
     ]).pipe(
-      switchMap(([published, categories, tags, tagCounts]) => {
-        const proofTagIds = tags.filter(t => PROOF_TAG_SLUGS.includes(t.slug)).map(t => t.id);
-        const proofs$ = proofTagIds.length
-          ? combineLatest(proofTagIds.map(tagId => this.publishedIdsWithTag(tagId))).pipe(
-              map(idLists => new Set(idLists.flat()).size)
-            )
-          : of(0);
-        return proofs$.pipe(
-          map(proofsAndTheorems => ({
-            articles: published.total,
-            categories: categories.length,
-            tags: tags.filter(t => (tagCounts[t.id] ?? 0) > 0).length,
-            proofsAndTheorems
+      switchMap(([categories, published, tags]) =>
+        combineLatest([
+          this.countPublishedWithTags(tags, DEFINITION_TAG_SLUGS),
+          this.countPublishedWithTags(tags, THEOREM_TAG_SLUGS)
+        ]).pipe(
+          map(([definitions, theorems]) => ({
+            branches: categories.length,
+            documents: published.total,
+            definitions,
+            theorems
           }))
-        );
-      })
+        )
+      )
+    );
+  }
+
+  private countPublishedWithTags(tags: Tag[], slugs: readonly string[]): Observable<number> {
+    const tagIds = tags.filter(t => slugs.includes(t.slug)).map(t => t.id);
+    if (!tagIds.length) return of(0);
+    return combineLatest(tagIds.map(tagId => this.publishedIdsWithTag(tagId))).pipe(
+      map(idLists => new Set(idLists.flat()).size)
     );
   }
 
