@@ -20,6 +20,12 @@ export interface LibraryStats {
   theorems: number;
 }
 
+export interface BranchView {
+  category: Category;
+  documentCount: number;
+  topics: TagWithCount[];
+}
+
 export interface ArticleView {
   document: MathDocument;
   category: Category | null;

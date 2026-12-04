@@ -48,7 +48,7 @@ export class BrowseComponent {
       .subscribe(([params, query]) => {
         const slug = params.get('slug') ?? '';
         const path = this.route.snapshot.routeConfig?.path ?? '';
-        this.categorySlug.set(path.startsWith('categories') ? slug : '');
+        this.categorySlug.set('');
         this.tagSlug.set(path.startsWith('tags') ? slug : '');
         this.term.set(query.get('q') ?? '');
         this.page.set(1);

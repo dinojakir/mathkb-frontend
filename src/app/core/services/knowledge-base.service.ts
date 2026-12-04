@@ -2,9 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, combineLatest, expand, map, of, reduce, switchMap } from 'rxjs';
 import { CategoryRepository, DocumentRepository, TagRepository } from '../data-access';
 import { MAX_PAGE_SIZE, readingMinutes } from '../domain';
-import { Category, DocumentSummary, MathDocument, Tag } from '../models';
+import { Category, DocumentQuery, DocumentSummary, MathDocument, Tag } from '../models';
 import {
-  ArticleView, BrowseCriteria, BrowseResult, CategoryWithCount, DocumentListItem, LibraryStats, TagWithCount
+  ArticleView, BranchView, BrowseCriteria, BrowseResult, CategoryWithCount, DocumentListItem, LibraryStats, TagWithCount
 } from './view-models';
 
 export const DEFINITION_TAG_SLUGS: readonly string[] = ['definition'];
@@ -39,6 +39,25 @@ export class KnowledgeBaseService {
             switchMap(result => this.toListItems(result.items).pipe(map(items => ({ ...result, items })))),
             map(result => ({ ...result, category, tag, unknownFilter }))
           );
+      })
+    );
+  }
+
+  branch(slug: string): Observable<BranchView | null> {
+    return this.categories.getBySlug(slug).pipe(
+      switchMap(category => {
+        if (!category) return of(null);
+        return combineLatest([this.allPublished({ categoryId: category.id }), this.tags.list()]).pipe(
+          map(([documents, tags]) => {
+            const counts = new Map<string, number>();
+            for (const doc of documents) for (const id of doc.tagIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+            const topics = tags
+              .filter(t => counts.has(t.id))
+              .map(t => ({ ...t, documentCount: counts.get(t.id) ?? 0 }))
+              .sort((a, b) => b.documentCount - a.documentCount || a.name.localeCompare(b.name));
+            return { category, documentCount: documents.length, topics };
+          })
+        );
       })
     );
   }
@@ -132,11 +151,15 @@ export class KnowledgeBaseService {
   }
 
   private publishedIdsWithTag(tagId: string): Observable<string[]> {
+    return this.allPublished({ tagId }).pipe(map(documents => documents.map(d => d.id)));
+  }
+
+  private allPublished(filter: Pick<DocumentQuery, 'categoryId' | 'tagId'>): Observable<DocumentSummary[]> {
     const pageSize = MAX_PAGE_SIZE;
-    const fetch = (page: number) => this.documents.search({ status: 'published', tagId, page, pageSize });
+    const fetch = (page: number) => this.documents.search({ ...filter, status: 'published', page, pageSize });
     return fetch(1).pipe(
       expand(result => (result.page * result.pageSize < result.total ? fetch(result.page + 1) : EMPTY)),
-      reduce((ids, result) => ids.concat(result.items.map(d => d.id)), [] as string[])
+      reduce((documents, result) => documents.concat(result.items), [] as DocumentSummary[])
     );
   }
 
