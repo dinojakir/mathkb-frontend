@@ -10,7 +10,7 @@ export const routes: Routes = [
  {path:'browse',component:BrowseComponent,title:'Documents · MathKB'},
  {path:'categories/:slug',component:BrowseComponent,title:'Category · MathKB'},
  {path:'tags/:slug',component:BrowseComponent,title:'Tag · MathKB'},
- {path:'article/:slug',component:ArticleComponent,title:'Article · MathKB'},
+ {path:'article/:slug',component:ArticleComponent,title:'Document · MathKB'},
  {path:'admin/login',component:AdminLoginComponent,title:'Administrator sign in · MathKB'},
  {path:'admin/documents/new',component:AdminEditorComponent,canActivate:[adminGuard],title:'New document · MathKB'},
  {path:'admin/documents/:id/edit',component:AdminEditorComponent,canActivate:[adminGuard],title:'Edit document · MathKB'},

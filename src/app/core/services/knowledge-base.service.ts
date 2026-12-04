@@ -81,7 +81,11 @@ export class KnowledgeBaseService {
 
   categoriesWithCounts(): Observable<CategoryWithCount[]> {
     return combineLatest([this.categories.list(), this.documents.countByCategory('published')]).pipe(
-      map(([categories, counts]) => categories.map(c => ({ ...c, documentCount: counts[c.id] ?? 0 })))
+      map(([categories, counts]) =>
+        categories
+          .map(c => ({ ...c, documentCount: counts[c.id] ?? 0 }))
+          .sort((a, b) => a.name.localeCompare(b.name))
+      )
     );
   }
 
