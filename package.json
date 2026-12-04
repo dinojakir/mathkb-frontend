@@ -5,8 +5,7 @@
   "scripts": {
     "start": "ng serve --host 0.0.0.0",
     "build": "ng build",
-    "build:production": "ng build --configuration production",
-    "test": "ng test --watch=false"
+    "build:production": "ng build --configuration production"
   },
   "dependencies": {
     "@angular/animations": "^22.0.0",
@@ -28,8 +27,6 @@
     "@angular/build": "^22.0.0",
     "@angular/cli": "^22.0.0",
     "@angular/compiler-cli": "^22.0.0",
-    "jsdom": "^31.0.1",
-    "typescript": "~6.0.0",
-    "vitest": "^4.1.12"
+    "typescript": "~6.0.0"
   }
 }

@@ -42,12 +42,6 @@ export class KnowledgeBaseService {
     );
   }
 
-  latest(limit: number): Observable<DocumentListItem[]> {
-    return this.documents
-      .search({ status: 'published', sort: 'updated-desc', pageSize: limit })
-      .pipe(switchMap(result => this.toListItems(result.items)));
-  }
-
   getArticle(slug: string): Observable<ArticleView | null> {
     return this.documents.getPublishedBySlug(slug).pipe(
       switchMap(document => {
